@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toán 6 - Trục đối xứng (300s)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #EAF4FF;
+      --card: #ffffff;
+      --blue: #1D4ED8;
+      --green: #22C55E;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbeafe;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+      --orange: #f97316;
+      --red: #ef4444;
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+    }
+    .bg{
+      min-height: 100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(29,78,216,0.14) 1px, transparent 1px) 0 0 / 20px 20px,
+        var(--bg);
+    }
+    .card{
+      width: min(860px, 100%);
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 34px 34px 28px;
+      border: 1px solid rgba(219,234,254,0.9);
+      text-align:center;
+    }
+    .icon{ font-size: 42px; margin-bottom: 10px; }
+    .title{
+      margin: 0;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .subtitle{
+      margin: 8px 0 18px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .form{
+      text-align:left;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .label{ font-weight: 600; margin-top: 6px; }
+    .input{
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      outline: none;
+      font-size: 16px;
+    }
+    .input:focus{
+      border-color: rgba(29,78,216,0.45);
+      box-shadow: 0 0 0 4px rgba(29,78,216,0.12);
+    }
+    .input-accent{ border-color: rgba(249,115,22,0.35); }
+    .btn{
+      margin-top: 10px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(34,197,94,0.25);
+    }
+    .btn:disabled{ opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn.secondary{
+      background: #e2e8f0;
+      color: #0f172a;
+      box-shadow: none;
+      font-weight: 800;
+    }
+    .hint{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align:center;
+    }
+
+    /* Game screen */
+    .topbar{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      text-align:left;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(100,116,139,0.25);
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(219,234,254,0.9);
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pill .muted{ color: var(--muted); font-weight: 700; }
+    .timer{
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.danger{
+      border-color: rgba(239,68,68,0.35);
+      background: rgba(239,68,68,0.07);
+      color: #7f1d1d;
+    }
+
+    .qwrap{
+      margin-top: 18px;
+      text-align:left;
+      max-width: 760px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+    .qmeta{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .question{
+      font-size: 18px;
+      font-weight: 800;
+      margin: 6px 0 12px;
+    }
+    .choices{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px){
+      .choices{ grid-template-columns: 1fr; }
+    }
+    .choice{
+      padding: 14px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 800;
+      text-align:left;
+      transition: transform 0.05s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice:hover{
+      border-color: rgba(29,78,216,0.35);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+    .choice:disabled{
+      cursor: not-allowed;
+      opacity: 0.95;
+      transform: none;
+      box-shadow: none;
+    }
+    .choice.correct{
+      border-color: rgba(34,197,94,0.6);
+      background: rgba(34,197,94,0.08);
+    }
+    .choice.wrong{
+      border-color: rgba(239,68,68,0.6);
+      background: rgba(239,68,68,0.08);
+    }
+
+    .feedback{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(219,234,254,0.9);
+      background: #f8fafc;
+      color: #0f172a;
+      display:none;
+      font-weight: 700;
+    }
+    .feedback.show{ display:block; }
+    .feedback .small{ color: var(--muted); font-weight: 600; display:block; margin-top: 6px; }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      margin-top: 14px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .tiny{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(219,234,254,0.9);
+      background: #ffffff;
+      cursor:pointer;
+      font-weight: 800;
+    }
+    .tiny:disabled{ opacity:0.6; cursor:not-allowed; }
+
+    .result{
+      max-width: 680px;
+      margin: 0 auto;
+      text-align:left;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(219,234,254,0.9);
+      background: #f8fafc;
+    }
+    .result h2{
+      margin: 0 0 10px;
+      text-align:center;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 640px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+    .stat{
+      padding: 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(219,234,254,0.9);
+      font-weight: 800;
+    }
+    .stat .muted{ color: var(--muted); font-weight: 700; display:block; margin-top: 4px; }
+    .note{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align:center;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="bg">
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card" role="dialog" aria-label="Màn hình bắt đầu">
+      <div class="icon" aria-hidden="true">🎓</div>
+      <h1 class="title">CÙNG KHÁM PHÁ</h1>
+      <p class="subtitle">"Tự Hào Nghề Giáo" — Toán 6: Trục đối xứng (300s)</p>
+
+      <form id="startForm" class="form">
+        <label class="label">Họ và tên thầy/cô:</label>
+        <input id="teacherName" class="input input-accent" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
+
+        <label class="label">Thuộc nhóm/Tổ chuyên môn:</label>
+        <input id="teacherGroup" class="input" placeholder="Ví dụ: Tổ Toán, Nhóm 1..." />
+
+        <button id="startBtn" class="btn" type="submit" disabled>▶ BẮT ĐẦU</button>
+        <p id="hint" class="hint">Nhập tên để bắt đầu.</p>
+      </form>
+
+      <p class="note">Mỗi câu đúng +10 điểm • 5 phút cho toàn bộ trò chơi • 4 đáp án</p>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="card" style="display:none;" aria-label="Màn hình chơi">
+      <div class="icon" aria-hidden="true">🧩</div>
+      <h1 class="title">TRÒ CHƠI TRẮC NGHIỆM</h1>
+      <p class="subtitle">Chủ đề: Hình có trục đối xứng</p>
+
+      <div class="topbar">
+        <div class="pill">👤 <span id="playerInfo">Người chơi</span></div>
+        <div class="pill timer" id="timerPill">⏳ <span class="muted">Thời gian:</span> <span id="timerText">05:00</span></div>
+        <div class="pill">⭐ <span class="muted">Điểm:</span> <span id="scoreText">0</span></div>
+      </div>
+
+      <div class="qwrap">
+        <div class="qmeta">
+          <div>📌 Câu: <span id="qIndex">1</span>/<span id="qTotal">10</span></div>
+          <div>✅ Đúng: <span id="correctCount">0</span> • ❌ Sai: <span id="wrongCount">0</span></div>
+        </div>
+
+        <div class="question" id="questionText">...</div>
+
+        <div class="choices" id="choicesWrap"></div>
+
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="actions">
+          <button class="tiny" id="skipBtn" type="button" title="Bỏ qua câu này">BỎ QUA</button>
+          <button class="tiny" id="nextBtn" type="button" disabled>CÂU TIẾP</button>
+          <button class="tiny" id="endBtn" type="button" title="Kết thúc ngay">KẾT THÚC</button>
+        </div>
+      </div>
+
+      <p class="note">Gợi ý: Trục đối xứng là đường thẳng chia hình thành 2 phần “gương” trùng khít khi gập.</p>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card" style="display:none;" aria-label="Kết quả">
+      <div class="icon" aria-hidden="true">🏁</div>
+      <h1 class="title">KẾT QUẢ</h1>
+      <p class="subtitle">Toán 6 — Trục đối xứng</p>
+
+      <div class="result">
+        <h2>Tổng kết</h2>
+        <div class="grid2">
+          <div class="stat">🎯 Điểm số: <span id="finalScore">0</span><span class="muted">(mỗi câu đúng +10)</span></div>
+          <div class="stat">🧠 Số câu đúng: <span id="finalCorrect">0</span>/<span id="finalTotal">0</span><span class="muted">(câu sai không cộng điểm)</span></div>
+          <div class="stat">⏱ Thời gian đã dùng: <span id="timeUsed">00:00</span><span class="muted">(tổng thời gian: 05:00)</span></div>
+          <div class="stat">👤 Người chơi: <span id="finalPlayer">...</span><span class="muted" id="finalGroup">...</span></div>
+        </div>
+        <p class="note" id="remark">Nhận xét...</p>
+
+        <div class="actions" style="justify-content:center;">
+          <button class="btn" id="playAgainBtn" type="button">▶ CHƠI LẠI</button>
+          <button class="btn secondary" id="backToStartBtn" type="button">↩ VỀ MÀN HÌNH ĐẦU</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ====== CÂU HỎI (Toán 6 - Trục đối xứng) ======
+    // answer: chỉ số đúng (0..3)
+    const questions = [
+      {
+        question: "Hình nào sau đây chắc chắn có ít nhất 1 trục đối xứng?",
+        choices: ["Hình bình hành", "Hình thang thường", "Hình tròn", "Tam giác thường"],
+        answer: 2,
+        explain: "Hình tròn có vô số trục đối xứng (mọi đường kính đều là trục đối xứng)."
+      },
+      {
+        question: "Một hình có trục đối xứng nghĩa là khi gập theo trục đó thì…",
+        choices: [
+          "Hai phần của hình chồng khít lên nhau",
+          "Hình đổi thành hình khác",
+          "Chu vi hình tăng lên",
+          "Diện tích hình giảm đi một nửa"
+        ],
+        answer: 0,
+        explain: "Theo định nghĩa: gập theo trục thì hai nửa là ảnh gương và trùng khít."
+      },
+      {
+        question: "Hình vuông có bao nhiêu trục đối xứng?",
+        choices: ["1", "2", "3", "4"],
+        answer: 3,
+        explain: "Hình vuông có 4 trục: 2 đường chéo và 2 đường trung trực của các cạnh."
+      },
+      {
+        question: "Hình chữ nhật (không phải hình vuông) có bao nhiêu trục đối xứng?",
+        choices: ["0", "1", "2", "4"],
+        answer: 2,
+        explain: "Hình chữ nhật có 2 trục: hai đường thẳng đi qua trung điểm các cặp cạnh đối diện."
+      },
+      {
+        question: "Tam giác đều có bao nhiêu trục đối xứng?",
+        choices: ["1", "2", "3", "0"],
+        answer: 2,
+        explain: "Tam giác đều có 3 trục: mỗi trục đi qua một đỉnh và trung điểm cạnh đối diện."
+      },
+      {
+        question: "Tam giác cân (không đều) có bao nhiêu trục đối xứng?",
+        choices: ["0", "1", "2", "3"],
+        answer: 1,
+        explain: "Tam giác cân có 1 trục đối xứng: đường qua đỉnh và trung điểm đáy."
+      },
+      {
+        question: "Hình thang cân có bao nhiêu trục đối xứng?",
+        choices: ["0", "1", "2", "Vô số"],
+        answer: 1,
+        explain: "Hình thang cân có 1 trục đối xứng: đường thẳng đi qua trung điểm hai đáy."
+      },
+      {
+        question: "Chữ cái in hoa nào sau đây có trục đối xứng (theo kiểu chữ phổ thông)?",
+        choices: ["N", "E", "F", "G"],
+        answer: 1,
+        explain: "Chữ E thường có 1 trục đối xứng ngang (trên và dưới đối xứng qua thanh giữa)."
+      },
+      {
+        question: "Trong các hình sau, hình nào KHÔNG có trục đối xứng?",
+        choices: ["Hình tròn", "Hình vuông", "Hình bình hành (không phải hình chữ nhật)", "Hình thang cân"],
+        answer: 2,
+        explain: "Hình bình hành nói chung không có trục đối xứng (trừ trường hợp đặc biệt như hình chữ nhật, hình thoi...)."
+      },
+      {
+        question: "Nếu một điểm A nằm trên trục đối xứng của hình thì ảnh đối xứng của A qua trục là…",
+        choices: ["Một điểm khác A", "Chính điểm A", "Không xác định", "Một đoạn thẳng"],
+        answer: 1,
+        explain: "Điểm nằm trên trục đối xứng thì bất động: ảnh của nó trùng chính nó."
+      },
+      {
+        question: "Hình thoi (không phải hình vuông) có bao nhiêu trục đối xứng?",
+        choices: ["0", "1", "2", "4"],
+        answer: 2,
+        explain: "Hình thoi có 2 trục đối xứng là hai đường chéo."
+      },
+      {
+        question: "Chữ cái in hoa nào sau đây có trục đối xứng dọc?",
+        choices: ["A", "R", "P", "K"],
+        answer: 0,
+        explain: "Chữ A thường có trục đối xứng dọc (tùy font, nhưng kiểu phổ thông có)."
+      }
+    ];
+
+    // ====== THIẾT LẬP GAME ======
+    const TOTAL_TIME = 300; // 300 giây = 5 phút
+    const POINT_PER_CORRECT = 10;
+    const MAX_QUESTIONS = 10; // số câu cho 1 lượt chơi (lấy ngẫu nhiên từ ngân hàng)
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const nameEl = document.getElementById("teacherName");
+    const groupEl = document.getElementById("teacherGroup");
+    const startBtn = document.getElementById("startBtn");
+    const hintEl = document.getElementById("hint");
+    const startForm = document.getElementById("startForm");
+
+    const playerInfo = document.getElementById("playerInfo");
+    const timerText = document.getElementById("timerText");
+    const timerPill = document.getElementById("timerPill");
+    const scoreText = document.getElementById("scoreText");
+
+    const qIndexEl = document.getElementById("qIndex");
+    const qTotalEl = document.getElementById("qTotal");
+    const correctCountEl = document.getElementById("correctCount");
+    const wrongCountEl = document.getElementById("wrongCount");
+
+    const questionText = document.getElementById("questionText");
+    const choicesWrap = document.getElementById("choicesWrap");
+    const feedbackBox = document.getElementById("feedbackBox");
+
+    const nextBtn = document.getElementById("nextBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const endBtn = document.getElementById("endBtn");
+
+    const finalScoreEl = document.getElementById("finalScore");
+    const finalCorrectEl = document.getElementById("finalCorrect");
+    const finalTotalEl = document.getElementById("finalTotal");
+    const timeUsedEl = document.getElementById("timeUsed");
+    const finalPlayerEl = document.getElementById("finalPlayer");
+    const finalGroupEl = document.getElementById("finalGroup");
+    const remarkEl = document.getElementById("remark");
+
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const backToStartBtn = document.getElementById("backToStartBtn");
+
+    let selectedSet = [];
+    let current = 0;
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+
+    let timeLeft = TOTAL_TIME;
+    let timerId = null;
+    let startedAt = null;
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+    function formatTime(sec){
+      const m = Math.floor(sec/60);
+      const s = sec%60;
+      return `${pad2(m)}:${pad2(s)}`;
+    }
+
+    function validateStart(){
+      const ok = nameEl.value.trim().length > 0;
+      startBtn.disabled = !ok;
+      hintEl.textContent = ok ? "Sẵn sàng! Bấm BẮT ĐẦU." : "Nhập tên để bắt đầu.";
+    }
+
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickQuestions(){
+      const pool = shuffle(questions);
+      return pool.slice(0, Math.min(MAX_QUESTIONS, pool.length));
+    }
+
+    function showScreen(which){
+      startScreen.style.display = which==="start" ? "block" : "none";
+      gameScreen.style.display  = which==="game"  ? "block" : "none";
+      resultScreen.style.display= which==="result"? "block" : "none";
+    }
+
+    function resetGameState(){
+      selectedSet = pickQuestions();
+      current = 0;
+      score = 0;
+      correct = 0;
+      wrong = 0;
+      timeLeft = TOTAL_TIME;
+      startedAt = Date.now();
+
+      scoreText.textContent = score;
+      correctCountEl.textContent = correct;
+      wrongCountEl.textContent = wrong;
+      qTotalEl.textContent = selectedSet.length;
+      timerText.textContent = formatTime(timeLeft);
+      timerPill.classList.remove("danger");
+
+      feedbackBox.classList.remove("show");
+      feedbackBox.innerHTML = "";
+      nextBtn.disabled = true;
+    }
+
+    function startTimer(){
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerText.textContent = formatTime(timeLeft);
+
+        if(timeLeft <= 30){
+          timerPill.classList.add("danger");
+        }
+        if(timeLeft <= 0){
+          clearInterval(timerId);
+          endGame("Hết thời gian!");
+        }
+      }, 1000);
+    }
+
+    function renderQuestion(){
+      const q = selectedSet[current];
+      qIndexEl.textContent = current + 1;
+      questionText.textContent = q.question;
+
+      choicesWrap.innerHTML = "";
+      feedbackBox.classList.remove("show");
+      feedbackBox.innerHTML = "";
+      nextBtn.disabled = true;
+
+      q.choices.forEach((text, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.type = "button";
+        btn.textContent = String.fromCharCode(65+idx) + ". " + text;
+        btn.addEventListener("click", () => chooseAnswer(idx));
+        choicesWrap.appendChild(btn);
+      });
+    }
+
+    function lockChoices(){
+      const buttons = choicesWrap.querySelectorAll("button.choice");
+      buttons.forEach(b => b.disabled = true);
+    }
+
+    function markChoice(idx, cls){
+      const buttons = choicesWrap.querySelectorAll("button.choice");
+      if(buttons[idx]) buttons[idx].classList.add(cls);
+    }
+
+    function chooseAnswer(selectedIdx){
+      const q = selectedSet[current];
+      lockChoices();
+
+      const isCorrect = selectedIdx === q.answer;
+
+      if(isCorrect){
+        score += POINT_PER_CORRECT;
+        correct++;
+        scoreText.textContent = score;
+        correctCountEl.textContent = correct;
+
+        markChoice(selectedIdx, "correct");
+        feedbackBox.classList.add("show");
+        feedbackBox.innerHTML = `✅ Chính xác! +${POINT_PER_CORRECT} điểm.
+          <span class="small">Giải thích: ${q.explain}</span>`;
+      }else{
+        wrong++;
+        wrongCountEl.textContent = wrong;
+
+        markChoice(selectedIdx, "wrong");
+        markChoice(q.answer, "correct");
+        feedbackBox.classList.add("show");
+        feedbackBox.innerHTML = `❌ Chưa đúng! Đáp án đúng là <b>${String.fromCharCode(65+q.answer)}</b>.
+          <span class="small">Giải thích: ${q.explain}</span>`;
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion(){
+      current++;
+      if(current >= selectedSet.length){
+        endGame("Bạn đã hoàn thành bộ câu hỏi!");
+        return;
+      }
+      renderQuestion();
+    }
+
+    function skipQuestion(){
+      // Bỏ qua: tính là sai để khuyến khích làm (bạn có thể đổi quy tắc nếu muốn)
+      wrong++;
+      wrongCountEl.textContent = wrong;
+      feedbackBox.classList.add("show");
+      feedbackBox.innerHTML = `⏭️ Bạn đã bỏ qua câu này.
+        <span class="small">Mẹo: Nếu hình gập theo một đường thẳng mà trùng khít, đường đó là trục đối xứng.</span>`;
+      lockChoices();
+      nextBtn.disabled = false;
+    }
+
+    function endGame(reason){
+      clearInterval(timerId);
+
+      const used = TOTAL_TIME - Math.max(0, timeLeft);
+      finalScoreEl.textContent = score;
+      finalCorrectEl.textContent = correct;
+      finalTotalEl.textContent = selectedSet.length;
+      timeUsedEl.textContent = formatTime(used);
+
+      const name = localStorage.getItem("teacherName") || "Người chơi";
+      const group = localStorage.getItem("teacherGroup") || "";
+      finalPlayerEl.textContent = name;
+      finalGroupEl.textContent = group ? ("Tổ/Nhóm: " + group) : "Tổ/Nhóm: (không nhập)";
+
+      // Nhận xét đơn giản theo mức điểm
+      const maxScore = selectedSet.length * POINT_PER_CORRECT;
+      const ratio = maxScore ? (score / maxScore) : 0;
+      let remark = `${reason} `;
+      if(ratio >= 0.9) remark += "Xuất sắc! Bạn nắm rất chắc khái niệm trục đối xứng.";
+      else if(ratio >= 0.7) remark += "Tốt! Bạn đã hiểu khá vững, chỉ cần chú ý các trường hợp đặc biệt.";
+      else if(ratio >= 0.5) remark += "Khá ổn. Hãy ôn lại định nghĩa và số trục đối xứng của các hình quen thuộc.";
+      else remark += "Bạn nên xem lại: trục đối xứng là đường chia hình thành hai nửa đối xứng gương.";
+
+      remarkEl.textContent = remark;
+
+      showScreen("result");
+    }
+
+    // ====== SỰ KIỆN ======
+    nameEl.addEventListener("input", validateStart);
+
+    startForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const teacherName = nameEl.value.trim();
+      const teacherGroup = groupEl.value.trim();
+
+      localStorage.setItem("teacherName", teacherName);
+      localStorage.setItem("teacherGroup", teacherGroup);
+
+      playerInfo.textContent = teacherGroup ? `${teacherName} — ${teacherGroup}` : teacherName;
+
+      resetGameState();
+      showScreen("game");
+      renderQuestion();
+      startTimer();
+    });
+
+    nextBtn.addEventListener("click", nextQuestion);
+    skipBtn.addEventListener("click", () => {
+      if(nextBtn.disabled === false) return; // đã trả lời rồi thì không cho skip nữa
+      skipQuestion();
+    });
+    endBtn.addEventListener("click", () => endGame("Bạn đã kết thúc sớm."));
+
+    playAgainBtn.addEventListener("click", () => {
+      // chơi lại ngay (giữ tên)
+      playerInfo.textContent = (localStorage.getItem("teacherGroup") || "")
+        ? `${localStorage.getItem("teacherName") || "Người chơi"} — ${localStorage.getItem("teacherGroup")}`
+        : (localStorage.getItem("teacherName") || "Người chơi");
+
+      resetGameState();
+      showScreen("game");
+      renderQuestion();
+      startTimer();
+    });
+
+    backToStartBtn.addEventListener("click", () => {
+      showScreen("start");
+      validateStart();
+    });
+
+    // ====== INIT ======
+    (function init(){
+      nameEl.value = localStorage.getItem("teacherName") || "";
+      groupEl.value = localStorage.getItem("teacherGroup") || "";
+      validateStart();
+      timerText.textContent = formatTime(TOTAL_TIME);
+    })();
+  </script>
+</body>
+</html>
